@@ -12,8 +12,9 @@
 // User config (profiles, credentials) stays in $DSH_HOME, which dsh itself defaults to ~/.dsh.
 //
 // `dsh portable <node|npm|pnpm> ...` runs the bundled tools directly,
-// `dsh portable version` compares the installed harness with the latest on npm, and
-// `dsh portable update [--force]` reinstalls the latest Node.js LTS, harness and pnpm
+// `dsh portable version` compares this launcher and the installed harness with their
+// latest releases, and `dsh portable update [--force]` replaces this launcher with its
+// latest GitHub release, then reinstalls the latest Node.js LTS, harness and pnpm
 // (without --force, only when npm has a newer harness).
 // Everything else goes to the harness, so `dsh update` would boot a profile named "update".
 package main
@@ -53,9 +54,35 @@ func main() {
 	setenv("pnpm_config_global_dir", filepath.Join(home, "pnpm", "global"))
 	setenv("pnpm_config_global_bin_dir", filepath.Join(home, "pnpm", "global", "bin"))
 
+	removeOldExecutable()
+
 	portable := len(args) > 0 && args[0] == "portable"
 	if portable && len(args) < 2 {
 		fail(errors.New(usage))
+	}
+
+	// `dsh portable update` updates this launcher first, then re-runs the new binary
+	// so the harness update below uses the new code. If the launcher can't update,
+	// the harness is still updated, but the command fails at the end.
+	var selfUpdateErr error
+	if portable && args[1] == "update" {
+		if len(args) > 3 || (len(args) == 3 && args[2] != "--force") {
+			fail(errors.New("usage: dsh portable update [--force]"))
+		}
+		updated, err := selfUpdate()
+		if err != nil {
+			selfUpdateErr = fmt.Errorf("updating dsh-portable failed: %w", err)
+			fmt.Fprintf(os.Stderr, "dsh: %v\n", selfUpdateErr)
+		} else if updated {
+			exe, err := executable()
+			if err != nil {
+				fail(err)
+			}
+			setenv(selfUpdatedEnv, "1")
+			if err := run(exe, args); err != nil {
+				fail(fmt.Errorf("run the updated %s: %w", exe, err))
+			}
+		}
 	}
 
 	// First start: install Node.js, the harness and pnpm, whatever the command
@@ -80,15 +107,14 @@ func main() {
 	}
 
 	if portable && args[1] == "update" {
-		force := len(args) == 3 && args[2] == "--force"
-		if len(args) > 3 || (len(args) == 3 && !force) {
-			fail(errors.New("usage: dsh portable update [--force]"))
+		force := len(args) == 3
+		if !freshInstall { // a fresh install is already the latest
+			if err := update(home, nodeDir, force); err != nil {
+				fail(err)
+			}
 		}
-		if freshInstall {
-			return // just installed the latest
-		}
-		if err := update(home, nodeDir, force); err != nil {
-			fail(err)
+		if selfUpdateErr != nil {
+			fail(selfUpdateErr)
 		}
 		return
 	}

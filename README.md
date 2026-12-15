@@ -23,8 +23,9 @@ Setup output goes to stderr, so the first start is safe even when an editor laun
 ### Portable commands
 
 ```bash
-dsh portable version       # show this launcher's version, the installed dsh version and the latest on npm
-dsh portable update        # if npm has a newer dsh, reinstall the latest Node.js LTS, dsh and pnpm
+dsh portable version       # show this launcher's and dsh's versions, and their latest releases
+dsh portable update        # update this launcher from GitHub releases, then, if npm has a newer dsh,
+                           # reinstall the latest Node.js LTS, dsh and pnpm
 dsh portable update --force  # reinstall even if dsh is up to date (e.g. to pick up a new Node.js LTS)
 dsh portable node ...      # run the bundled node
 dsh portable npm ...       # run the bundled npm
@@ -54,19 +55,19 @@ You just download the executable and run it. I normally do so under `$HOME/.loca
 
 # Linux AMD64
 mkdir -p "$HOME/.local/dsh" && \
-curl -L --url https://github.com/alshlabs/deepseek-harness-portable/releases/latest/download/dsh-linux-amd64.tar.gz | tar -xvzf - -C "$HOME/.local/dsh"
+curl -L --url https://github.com/alshlabs/dsh-portable/releases/latest/download/dsh-linux-amd64.tar.gz | tar -xvzf - -C "$HOME/.local/dsh"
 
 # Linux ARM64
 mkdir -p "$HOME/.local/dsh" && \
-curl -L --url https://github.com/alshlabs/deepseek-harness-portable/releases/latest/download/dsh-linux-arm64.tar.gz | tar -xvzf - -C "$HOME/.local/dsh"
+curl -L --url https://github.com/alshlabs/dsh-portable/releases/latest/download/dsh-linux-arm64.tar.gz | tar -xvzf - -C "$HOME/.local/dsh"
 
 # MacOS ARM64 (Apple Silicon)
 mkdir -p "$HOME/.local/dsh" && \
-curl -L --url https://github.com/alshlabs/deepseek-harness-portable/releases/latest/download/dsh-macos-arm64.tar.gz | tar -xvzf - -C "$HOME/.local/dsh"
+curl -L --url https://github.com/alshlabs/dsh-portable/releases/latest/download/dsh-macos-arm64.tar.gz | tar -xvzf - -C "$HOME/.local/dsh"
 
 # MacOS AMD64 (Intel)
 mkdir -p "$HOME/.local/dsh" && \
-curl -L --url https://github.com/alshlabs/deepseek-harness-portable/releases/latest/download/dsh-macos-amd64.tar.gz | tar -xvzf - -C "$HOME/.local/dsh"
+curl -L --url https://github.com/alshlabs/dsh-portable/releases/latest/download/dsh-macos-amd64.tar.gz | tar -xvzf - -C "$HOME/.local/dsh"
 
 # Add it to your PATH (add this line to your ~/.bashrc or ~/.zshrc to keep it in new terminals)
 export PATH="$HOME/.local/dsh:$PATH"
@@ -89,10 +90,10 @@ $dir = "$HOME\.local\dsh"
 New-Item -ItemType Directory -Force $dir | Out-Null
 
 # Windows AMD64
-curl.exe -L -o "$env:TEMP\dsh.tar.gz" https://github.com/alshlabs/deepseek-harness-portable/releases/latest/download/dsh-windows-amd64.tar.gz
+curl.exe -L -o "$env:TEMP\dsh.tar.gz" https://github.com/alshlabs/dsh-portable/releases/latest/download/dsh-windows-amd64.tar.gz
 
 # Windows ARM64
-curl.exe -L -o "$env:TEMP\dsh.tar.gz" https://github.com/alshlabs/deepseek-harness-portable/releases/latest/download/dsh-windows-arm64.tar.gz
+curl.exe -L -o "$env:TEMP\dsh.tar.gz" https://github.com/alshlabs/dsh-portable/releases/latest/download/dsh-windows-arm64.tar.gz
 
 tar -xvzf "$env:TEMP\dsh.tar.gz" -C $dir
 Remove-Item "$env:TEMP\dsh.tar.gz"
@@ -131,24 +132,24 @@ You may have multiple users on your system and want them to have access to the s
 ```bash
 # Linux AMD64
 sudo mkdir -p "/usr/local/dsh" && \
-curl -L --url https://github.com/alshlabs/deepseek-harness-portable/releases/latest/download/dsh-linux-amd64.tar.gz | sudo tar -xvzf - -C "/usr/local/dsh" && \
+curl -L --url https://github.com/alshlabs/dsh-portable/releases/latest/download/dsh-linux-amd64.tar.gz | sudo tar -xvzf - -C "/usr/local/dsh" && \
 sudo ln -sf "/usr/local/dsh/dsh" "/usr/local/bin/dsh"
 
 # Linux ARM64
 sudo mkdir -p "/usr/local/dsh" && \
-curl -L --url https://github.com/alshlabs/deepseek-harness-portable/releases/latest/download/dsh-linux-arm64.tar.gz | sudo tar -xvzf - -C "/usr/local/dsh" && \
+curl -L --url https://github.com/alshlabs/dsh-portable/releases/latest/download/dsh-linux-arm64.tar.gz | sudo tar -xvzf - -C "/usr/local/dsh" && \
 sudo ln -sf "/usr/local/dsh/dsh" "/usr/local/bin/dsh"
 
 # MacOS ARM64 (Apple Silicon)
 sudo mkdir -p "/usr/local/bin" && \
 sudo mkdir -p "/usr/local/dsh" && \
-curl -L --url https://github.com/alshlabs/deepseek-harness-portable/releases/latest/download/dsh-macos-arm64.tar.gz | sudo tar -xvzf - -C "/usr/local/dsh" && \
+curl -L --url https://github.com/alshlabs/dsh-portable/releases/latest/download/dsh-macos-arm64.tar.gz | sudo tar -xvzf - -C "/usr/local/dsh" && \
 sudo ln -sf "/usr/local/dsh/dsh" "/usr/local/bin/dsh"
 
 # MacOS AMD64 (Intel)
 sudo mkdir -p "/usr/local/bin" && \
 sudo mkdir -p "/usr/local/dsh" && \
-curl -L --url https://github.com/alshlabs/deepseek-harness-portable/releases/latest/download/dsh-macos-amd64.tar.gz | sudo tar -xvzf - -C "/usr/local/dsh" && \
+curl -L --url https://github.com/alshlabs/dsh-portable/releases/latest/download/dsh-macos-amd64.tar.gz | sudo tar -xvzf - -C "/usr/local/dsh" && \
 sudo ln -sf "/usr/local/dsh/dsh" "/usr/local/bin/dsh"
 
 # Set up Node.js, dsh and pnpm in /usr/local/dsh/dsh_home (the first start must run as root, as users can't write there)

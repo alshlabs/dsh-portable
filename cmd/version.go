@@ -13,10 +13,9 @@ import (
 
 const harnessPackage = "@deepseek-ai/dsh"
 
-// printVersion prints the launcher's own version, the installed harness version and
-// the latest harness on npm.
+// printVersion prints this launcher's version and the installed harness version,
+// each with its latest release (GitHub for the launcher, npm for the harness).
 func printVersion(nodeDir string) error {
-	fmt.Printf("portable   %s\n", version)
 	installed, err := installedVersion(nodeDir)
 	if err != nil {
 		return err
@@ -25,8 +24,23 @@ func printVersion(nodeDir string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("dsh        %s\nlatest     %s\n", installed, latest)
-	if newer(latest, installed) {
+	updatable := newer(latest, installed)
+
+	// The launcher's check only informs, so a failed one doesn't fail the command
+	portableLatest := "unknown"
+	switch tag, err := latestRelease(); {
+	case err != nil:
+		fmt.Fprintf(os.Stderr, "dsh: checking for dsh-portable releases: %v\n", err)
+	case tag == "":
+		portableLatest = "none released"
+	default:
+		portableLatest = tag
+		updatable = updatable || (isReleaseVersion(version) && newer(tag, version))
+	}
+
+	fmt.Printf("dsh-portable  %-12s latest %s\n", version, portableLatest)
+	fmt.Printf("dsh           %-12s latest %s\n", installed, latest)
+	if updatable {
 		fmt.Println("An update is available, run `dsh portable update` to install it.")
 	} else {
 		fmt.Println("Up to date.")
